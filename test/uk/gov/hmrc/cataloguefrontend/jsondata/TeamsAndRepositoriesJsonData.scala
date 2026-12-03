@@ -143,7 +143,7 @@ object TeamsAndRepositoriesJsonData {
        }
        """
 
-  def repositoryData(repoName: String = "service-1") =
+  def repositoryData(repoName: String = "service-1", serviceType: Option[String] = None) =
     s"""
        {
          "name": "$repoName",
@@ -153,7 +153,8 @@ object TeamsAndRepositoriesJsonData {
          "description": "some description",
          "createdDate": "$createdAt",
          "lastActiveDate": "$lastActiveAt",
-         "repoType": "Service",
+         "repoType": "Service",${serviceType.fold("")(st => s"""
+         "serviceType": "$st",""")}
          "defaultBranch": "main",
          "teamNames": ["teamA", "teamB"],
          "language":"Scala",

@@ -31,6 +31,7 @@ class TelemetryLinks @Inject()(configuration: Configuration):
   private val grafanaServiceProvisionTemplate = configuration.get[String]("telemetry.templates.grafana.serviceProvision")
   private val kibanaDashboardTemplate         = configuration.get[String]("telemetry.templates.kibana.dashboard")
   private val kibanaDeploymentLogsTemplate    = configuration.get[String]("telemetry.templates.kibana.deploymentLogs")
+  private val kibanaCspReportsTemplate        = configuration.get[String]("telemetry.templates.kibana.cspReports")
 
   // Same as https://github.com/hmrc/grafana-dashboards/blob/main/src/main/scala/uk/gov/hmrc/grafanadashboards/domain/dashboard/DashboardBuilder.scala#L49-L57
   private def toDashBoardUid(name: String): String =
@@ -76,6 +77,15 @@ class TelemetryLinks @Inject()(configuration: Configuration):
       name        = "Deployment Logs"
     , displayName = "Deployment Logs"
     , url        =  kibanaDeploymentLogsTemplate
+                      .replace(s"$${env}",     UrlUtils.encodePathParam(env.asString))
+                      .replace(s"$${service}", UrlUtils.encodePathParam(serviceName.asString))
+    )
+
+  def kibanaCspReports(env: Environment, serviceName: ServiceName): Link =
+    Link(
+      name        = "CSP Reports"
+    , displayName = "CSP Reports"
+    , url        =  kibanaCspReportsTemplate
                       .replace(s"$${env}",     UrlUtils.encodePathParam(env.asString))
                       .replace(s"$${service}", UrlUtils.encodePathParam(serviceName.asString))
     )

@@ -181,7 +181,8 @@ class CatalogueController @Inject() (
                                                                       , telemetryLinks              = Seq(
                                                                                                         telemetryLinks.grafanaDashboard(env, serviceName)
                                                                                                       , telemetryLinks.kibanaDashboard(env, serviceName)
-                                                                                                      ) ++ logMetrics.flatMap(telemetryLinks.kibanaLink(env, _))
+                                                                                                      ) ++ Option.when(repositoryDetails.serviceType.contains(ServiceType.Frontend))(telemetryLinks.kibanaCspReports(env, serviceName))
+                                                                                                        ++ logMetrics.flatMap(telemetryLinks.kibanaLink(env, _))
                                                                       , actionReqVulnerabilityCount = vulnerabilitiesCount.fold(0)(_.actionRequired)
                                                                       )
                                            yield Some((SlugInfoFlag.ForEnvironment(env): SlugInfoFlag) -> data)
