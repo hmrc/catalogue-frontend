@@ -212,6 +212,7 @@ case class GitRepository(
   teamNames           : Seq[TeamName]            = Seq.empty,
   prototypeName       : Option[String]           = None,
   prototypeAutoPublish: Option[Boolean]          = None,
+  serviceNowMapping   : Option[String]           = None
 ):
   def displayName: String =
     name + organisation.filterNot(_ == Organisation.Mdtp).fold("")(x => s" (${x.asString})")
@@ -250,6 +251,7 @@ object GitRepository:
     ~ (__ \ "teamNames"           ).readWithDefault[Seq[TeamName]](Seq.empty)
     ~ (__ \ "prototypeName"       ).readNullable[String]
     ~ (__ \ "prototypeAutoPublish").readNullable[Boolean]
+    ~ (__ \ "serviceNowMapping"   ).readNullable[String]
     )(apply)
 
 case class BranchProtection(
