@@ -253,7 +253,7 @@ object GitRepository:
     ~ (__ \ "teamNames"           ).readWithDefault[Seq[TeamName]](Seq.empty)
     ~ (__ \ "prototypeName"       ).readNullable[String]
     ~ (__ \ "prototypeAutoPublish").readNullable[Boolean]
-    ~ (__ \ "serviceNowMapping"       ).readNullable[String]
+    ~ (__ \ "serviceNowMapping"   ).readNullable[String]
     )(apply)
 
 case class BranchProtection(
