@@ -213,8 +213,6 @@ case class GitRepository(
   prototypeName       : Option[String]           = None,
   prototypeAutoPublish: Option[Boolean]          = None,
   serviceNowMapping   : Option[String]           = None
-//  ,
-//  testType:           Option[String] = None
 ):
   def displayName: String =
     name + organisation.filterNot(_ == Organisation.Mdtp).fold("")(x => s" (${x.asString})")
