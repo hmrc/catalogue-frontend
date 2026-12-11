@@ -31,6 +31,7 @@
 @implicitField: FieldConstructor = @{ FieldConstructor(catalogueFieldConstructor.f) }
 
 @standard_layout("Vulnerabilities Timeline", active = "health") {
+    @partials.vulnerability_curation_banner()
     <script @CSPNonce.attr type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
     <script @CSPNonce.attr type="text/javascript">
         google.charts.load('current', {'packages':['corechart']});

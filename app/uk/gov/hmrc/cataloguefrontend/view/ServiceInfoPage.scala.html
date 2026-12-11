@@ -89,6 +89,8 @@
       @partials.bobby_violations_banner(environment = Some(Environment.Production), dependencies = dependencies, pending = true )
     }
 
+    @partials.vulnerability_curation_banner()
+
     @if(serviceRelationships.hasDeprecatedDownstream) {
       <div class="alert alert-warning">
           <strong>
@@ -123,6 +125,8 @@
                 </div>
             </div>
         }
+
+        @partials.vulnerability_curation_banner()
 
         <div class="row">
             <div class="col-md-6 mb-3">

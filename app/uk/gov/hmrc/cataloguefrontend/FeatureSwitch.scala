@@ -38,3 +38,6 @@ object CatalogueFrontendSwitches:
 
   def vulnerabilityViewPreview: FeatureSwitch =
     FeatureSwitch.forName("vulnerability-view-preview")
+
+  def vulnerabilityCurationBanner: FeatureSwitch =
+    FeatureSwitch.forName("vulnerability-curation-banner")
