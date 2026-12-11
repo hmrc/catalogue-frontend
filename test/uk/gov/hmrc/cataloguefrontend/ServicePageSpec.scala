@@ -195,6 +195,11 @@ class ServicePageSpec extends UnitSpec with FakeApplicationBuilder {
       document.select("#platform-dependencies-latest").size() should be > 0
     }
 
+    "hide the vulnerability curation banner when its toggle is disabled" in new Setup {
+      val response = wsClient.url(s"http://localhost:$port/service/$serviceName").withAuthToken("Token token").get().futureValue
+      Jsoup.parse(response.body).select("#vulnerability-curation-banner").size() shouldBe 0
+    }
+
     "not render mongodb related links" when {
       "the service doesn't use mongo" in new Setup {
         serviceEndpoint(GET, "/service-metrics/service-1/collections", willRespondWith = (200, Some("""[]""")))

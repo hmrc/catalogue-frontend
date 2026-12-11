@@ -32,6 +32,7 @@
 @implicitField: FieldConstructor = @{ FieldConstructor(catalogueFieldConstructor.f) }
 
 @standard_layout(s"Vulnerabilities", active = "health") {
+    @partials.vulnerability_curation_banner()
     <h1 class="page-heading mt-4">Vulnerabilities</h1>
 
     <div id="vulnerabilities-list">
