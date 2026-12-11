@@ -83,7 +83,7 @@ a:not(.btn, .nav-link, .navbar-brand, .list-group-item):hover  {
 
 /*! Make table headings black to match the sort buttons */
 th {
-    --bs-table-color: #00000
+    --bs-table-color: #000000;
 }
 
 /*! Make list group active colour different from the default blue on deploy-service page */
@@ -146,8 +146,25 @@ html[data-theme="dark"] .list-group-item {
     border-color: var(--bs-border-color);
 }
 
+html[data-theme="dark"] .card {
+    --bs-body-color: #e6e8ea;
+    --bs-body-color-rgb: 230, 232, 234;
+}
+
 html[data-theme="dark"] .card-header {
     --bs-heading-color: #e6e8ea;
+}
+
+html[data-theme="dark"] #build .card-header > .h4,
+html[data-theme="dark"] #routing-rule-violations .card-header > #SRRV {
+    --bs-heading-color: #ffffff !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] #build .table th,
+html[data-theme="dark"] #routing-rule-list th {
+    --bs-table-color: #ffffff;
+    color: #ffffff !important;
 }
 
 html[data-theme="dark"] .form-control,
@@ -180,6 +197,94 @@ html[data-theme="dark"] .alert-info {
     --bs-alert-color: #b9f1e7;
     --bs-alert-bg: #123d3a;
     --bs-alert-border-color: #286d65;
+}
+
+html[data-theme="dark"] #vulnerability-curation-banner {
+    --bs-alert-color: #e6e8ea;
+    --bs-alert-bg: #123d3a;
+    --bs-alert-border-color: #286d65;
+}
+
+html[data-theme="dark"] #vulnerability-curation-banner a {
+    color: #b9f1e7;
+}
+
+html[data-theme="dark"] [id^="bobby-rules-"].alert-danger {
+    --bs-alert-color: #e6e8ea;
+    --bs-alert-bg: #5a1f24;
+    --bs-alert-border-color: #8f3b43;
+}
+
+html[data-theme="dark"] [id^="bobby-rules-"].alert-warning {
+    --bs-alert-color: #e6e8ea;
+    --bs-alert-bg: #5a4513;
+    --bs-alert-border-color: #9a7926;
+}
+
+html[data-theme="dark"] [id*="chart"] svg text {
+    fill: var(--bs-body-color) !important;
+}
+
+html[data-theme="dark"] [id*="timeline"] svg text {
+    fill: var(--bs-body-color) !important;
+}
+
+html[data-theme="dark"] [id*="chart"] svg line,
+html[data-theme="dark"] [id*="timeline"] svg line {
+    stroke: var(--bs-border-color) !important;
+}
+
+html[data-theme="dark"] [id*="chart"] svg rect[fill="#ffffff"],
+html[data-theme="dark"] [id*="chart"] svg rect[fill="#fff"],
+html[data-theme="dark"] [id*="timeline"] svg rect[fill="#ffffff"],
+html[data-theme="dark"] [id*="timeline"] svg rect[fill="#fff"] {
+    fill: var(--bs-secondary-bg) !important;
+}
+
+html[data-theme="dark"] .google-visualization-tooltip {
+    background-color: var(--bs-secondary-bg) !important;
+    color: var(--bs-body-color) !important;
+    border-color: var(--bs-border-color) !important;
+}
+
+html[data-theme="dark"] .catalogue-search .form-control,
+html[data-theme="dark"] #catalogue-search-matches,
+html[data-theme="dark"] .search-matches-dropdown {
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+}
+
+html[data-theme="dark"] .search-match-selected {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+html[data-theme="dark"] .recent-box {
+    background-color: #173c38;
+}
+
+html[data-theme="dark"] .highlighted {
+    background-color: #665c19;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .highlight-amber {
+    border-color: #ffcf5c;
+}
+
+html[data-theme="dark"] .highlight-dotted {
+    border-color: #ff7777;
+}
+
+html[data-theme="dark"] .shutter-badge {
+    background: repeating-linear-gradient(-45deg, #555b60, #555b60 2px, #a77c2f 3px, #a77c2f 5px);
+    border-color: #8d969d;
+}
+
+html[data-theme="dark"] .grid-row>.grid-item>a.glyphicon,
+html[data-theme="dark"] .grid-row>.grid-item>a {
+    color: var(--bs-link-color);
 }
 
 .theme-toggle {
