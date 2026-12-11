@@ -104,7 +104,41 @@ class ServicePageSpec extends UnitSpec with FakeApplicationBuilder {
     }
 
     behave like ServicePageBehaviour(serviceName = "service-1", repoName = "service-1")
+
+    "show a CSP reports Kibana link for each deployed environment of a frontend service" in {
+      serviceEndpoint(GET, "/api/v2/repositories/service-1", willRespondWith = (200, Some(TeamsAndRepositoriesJsonData.repositoryData("service-1", serviceType = Some("frontend")))))
+      serviceEndpoint(GET, "/api/v2/repositories/service-1/jenkins-jobs", willRespondWith = (200, Some(JsonData.serviceJenkinsBuildData)))
+      serviceEndpoint(GET, "/releases-api/whats-running-where/service-1", willRespondWith = (200, Some(qaDeployment)))
+
+      val response = wsClient.url(s"http://localhost:$port/service/service-1").withAuthToken("Token token").get().futureValue
+      response.status shouldBe 200
+
+      val href = Jsoup.parse(response.body).select("#link-to-csp-reports-qa").attr("href")
+      href should startWith ("http://logs.qa.local/app/discover#/")
+      href should include ("time:(from:now-1d,to:now)")
+      href should include ("query:(language:kuery,query:'app:%22content-security-policy-reports%22%20and%20reporting-service:%22service-1%22')")
+      href should include ("columns:!(reporting-api,document-uri,documenturl,effective-directive,effectivedirective,blocked-uri,blockedurl,source-file,sourcefile,disposition,user-agent)")
+    }
+
+    "not show a CSP reports Kibana link for a backend service" in {
+      serviceEndpoint(GET, "/api/v2/repositories/service-1", willRespondWith = (200, Some(TeamsAndRepositoriesJsonData.repositoryData("service-1", serviceType = Some("backend")))))
+      serviceEndpoint(GET, "/api/v2/repositories/service-1/jenkins-jobs", willRespondWith = (200, Some(JsonData.serviceJenkinsBuildData)))
+      serviceEndpoint(GET, "/releases-api/whats-running-where/service-1", willRespondWith = (200, Some(qaDeployment)))
+
+      val response = wsClient.url(s"http://localhost:$port/service/service-1").withAuthToken("Token token").get().futureValue
+      response.status shouldBe 200
+
+      Jsoup.parse(response.body).select("#link-to-csp-reports-qa").size() shouldBe 0
+    }
   }
+
+  private val qaDeployment =
+    """{
+      "applicationName": "service-1",
+      "versions": [
+        {"environment": "qa", "platform": "heritage", "versionNumber": "0.0.1", "lastSeen": "2020-02-14T01:00:14Z", "config": []}
+      ]
+    }"""
 
   "A service page with a repository with different name" should {
     behave like ServicePageBehaviour("service-1", "repo1")

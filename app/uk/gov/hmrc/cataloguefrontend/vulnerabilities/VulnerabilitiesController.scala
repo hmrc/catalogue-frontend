@@ -19,9 +19,10 @@ package uk.gov.hmrc.cataloguefrontend.vulnerabilities
 import cats.data.EitherT
 import play.api.data.{Form, Forms}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents, MessagesRequest, Result}
+import uk.gov.hmrc.cataloguefrontend.auth.AuthController
 import uk.gov.hmrc.cataloguefrontend.auth.CatalogueAuthBuilders
-import uk.gov.hmrc.cataloguefrontend.connector.{RepoType, TeamsAndRepositoriesConnector}
-import uk.gov.hmrc.cataloguefrontend.model.{DigitalService, ServiceName, TeamName}
+import uk.gov.hmrc.cataloguefrontend.connector.{RepoType, TeamsAndRepositoriesConnector, UserManagementConnector}
+import uk.gov.hmrc.cataloguefrontend.model.{DigitalService, ServiceName, TeamName, UserName}
 import uk.gov.hmrc.cataloguefrontend.vulnerabilities.view.html.{VulnerabilitiesForServicesPage, VulnerabilitiesListPage, VulnerabilitiesTimelinePage}
 import uk.gov.hmrc.internalauth.client.FrontendAuthComponents
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
@@ -39,7 +40,8 @@ class VulnerabilitiesController @Inject() (
   vulnerabilitiesListPage       : VulnerabilitiesListPage,
   vulnerabilitiesForServicesPage: VulnerabilitiesForServicesPage,
   vulnerabilitiesTimelinePage   : VulnerabilitiesTimelinePage,
-  teamsAndRepositoriesConnector : TeamsAndRepositoriesConnector
+  teamsAndRepositoriesConnector : TeamsAndRepositoriesConnector,
+  userManagementConnector       : UserManagementConnector
 )(using
   override val ec: ExecutionContext
 ) extends FrontendController(mcc)
@@ -62,22 +64,32 @@ class VulnerabilitiesController @Inject() (
     BasicAuthAction.async: request =>
       given MessagesRequest[AnyContent] = request
       (for
-         teams     <- EitherT.right[Result](teamsAndRepositoriesConnector.allTeams())
-         form      =  VulnerabilitiesExplorerFilter.form.bindFromRequest()
-         filter    <- EitherT.fromEither[Future]:
-                        form.fold(
-                          formWithErrors => Left(BadRequest(vulnerabilitiesListPage(summaries = None, teams, formWithErrors)))
-                        , formObject     => Right(formObject)
-                        )
-         summaries <- EitherT.right[Result]:
-                        vulnerabilitiesConnector.vulnerabilitySummaries(
-                          flag           = Some(filter.flag)
-                        , serviceQuery   = filter.service.map(_.asString)
-                        , team           = filter.team
-                        , curationStatus = filter.curationStatus
-                        )
+         teams          <- EitherT.right[Result](teamsAndRepositoriesConnector.allTeams())
+         form           =  VulnerabilitiesExplorerFilter.form.bindFromRequest()
+         filter         <- EitherT.fromEither[Future]:
+                             form.fold(
+                               formWithErrors => Left(BadRequest(vulnerabilitiesListPage(summaries = None, teams, formWithErrors)))
+                             , formObject     => Right(formObject)
+                             )
+         teamFilter     <- EitherT.right[Result]:
+                             if request.queryString.contains("team") then
+                               Future.successful(filter.team)
+                             else
+                               request.session.get(AuthController.SESSION_USERNAME) match
+                                 case Some(username) =>
+                                   userManagementConnector.getUser(UserName(username.toLowerCase))
+                                     .map(user => Some(user.flatMap(_.teamNames.headOption).getOrElse(TeamName("PlatOps"))))
+                                 case None =>
+                                   Future.successful(Some(TeamName("PlatOps")))
+         summaries      <- EitherT.right[Result]:
+                             vulnerabilitiesConnector.vulnerabilitySummaries(
+                               flag           = Some(filter.flag)
+                             , serviceQuery   = filter.service.map(_.asString)
+                             , team           = teamFilter
+                             , curationStatus = filter.curationStatus
+                             )
        yield
-         Ok(vulnerabilitiesListPage(summaries, teams, form.fill(filter)))
+         Ok(vulnerabilitiesListPage(summaries, teams, form.fill(filter.copy(team = teamFilter))))
       ).merge
 
   /**
