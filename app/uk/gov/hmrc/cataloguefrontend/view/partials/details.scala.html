@@ -188,32 +188,6 @@
                 @repositoryDetails.lastActiveDate.displayFormat
             </div>
 
-            <div id="repository-sevice-now" class="col-6">
-                <label class="fw-bold">
-                    ServiceNow Mapping
-                    <a href="#"
-                       tabindex="0"
-                       aria-label="ServiceNow Mapping"
-                       data-bs-toggle="popover"
-                       data-bs-trigger="focus"
-                       data-bs-placement="left"
-                       data-bs-html="true"
-                       data-bs-content='ServiceNow mapping is defined by the <a href="@repositoryDetails.githubUrl/blob/main/repository.yaml" class="font-monospace">repository.yaml</a>. This should be set for all services, you can find more information in the <a href="https://docs.tax.service.gov.uk/mdtp-handbook/documentation/create-and-manage-a-github-repository/understand-the-repository.yaml-file.html#mdtp-settings">MDTP handbook</a>'>
-                        <span class="glyphicon glyphicon-question-sign"/>
-                    </a>:
-                </label>
-                @repositoryDetails.serviceNowMapping match {
-                    case Some(mapping) => { @mapping }
-                    case None => {
-                        <span class="glyphicon glyphicon-remove text-danger"
-                              role="img"
-                              aria-label="No Service Now mapping"
-                              title="Service Now mapping not defined"
-                        ></span>
-                    }
-                }
-            </div>
-
             @version.map { version =>
                 <div class="col-6">
                   <label class="fw-bold">Latest Version: </label>
