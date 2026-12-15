@@ -154,6 +154,7 @@
 
         sse.onerror = function(event) {
           displayStatus('BUILD-ID-NOT-FOUND', 'Could not find Jenkins deployment job. Deployment may already have been completed.');
+          sse.close();
         };
       </script>
     }
